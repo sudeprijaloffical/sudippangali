@@ -1,5 +1,5 @@
 export const DRAKO_HERO_PORTRAIT_URL =
-  `${import.meta.env.BASE_URL}assets/aistudio/a157d683-fd1f-4aff-ba58-a5f50b1277f3_1fadc6c0.png';
+  `${import.meta.env.BASE_URL}assets/aistudio/a157d683-fd1f-4aff-ba58-a5f50b1277f3_1fadc6c0.png`;
 
 export const DRAKO_ABOUT_SPRITE_URL =
   'https://images.higgs.ai/?default=1&output=webp&w=1280&q=85&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261202_120353_fd1cf6c1-1f88-4808-8064-2dc8c83929f0.png';
