@@ -8,7 +8,7 @@ export interface ContactSectionCopy {
 }
 
 export const MANDALA_ORNAMENT_SRC =
-  '/assets/aistudio/beautiful-floral-mandala-design-creative-ornamental-decorative-element-circle-shape_1302-5692_34bd034c.png';
+  `${import.meta.env.BASE_URL}assets/aistudio/beautiful-floral-mandala-design-creative-ornamental-decorative-element-circle-shape_1302-5692_34bd034c.png`;
 
 export const PORTFOLIO_CONTACT_UI: ContactSectionCopy = {
   pillLabel: 'Contact via Email',
