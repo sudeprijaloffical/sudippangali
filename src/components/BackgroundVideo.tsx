@@ -2,9 +2,9 @@ import { useEffect, useRef } from 'react';
 import { motion, useMotionValue, useReducedMotion, useSpring } from 'motion/react';
 import { computeScrubTargetTime, SCRUB_SENSITIVITY } from '../utils/videoScrub';
 
-const WEBM_VIDEO_URL = '/assets/aistudio/hero_character.webm';
+const WEBM_VIDEO_URL = `${import.meta.env.BASE_URL}assets/aistudio/hero_character.webm`;
 const FALLBACK_VIDEO_URL =
-  '/assets/aistudio/kling_20261202_VIDEO_animate_th_4796_0_7f301348.mov';
+  `${import.meta.env.BASE_URL}assets/aistudio/kling_20261202_VIDEO_animate_th_4796_0_7f301348.mov`;
 
 export function BackgroundVideo() {
   const prefersReducedMotion = useReducedMotion();
