@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react';
 import { motion, useMotionValue, useReducedMotion, useSpring } from 'motion/react';
-import { computeScrubTargetTime, SCRUB_SENSITIVITY } from '../utils/videoScrub';
 
 const WEBM_VIDEO_URL = `${import.meta.env.BASE_URL}assets/aistudio/hero_character.webm`;
 const FALLBACK_VIDEO_URL =
@@ -9,10 +8,10 @@ const FALLBACK_VIDEO_URL =
 export function BackgroundVideo() {
   const prefersReducedMotion = useReducedMotion();
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const prevXRef = useRef<number | null>(null);
-  const desiredTimeRef = useRef<number>(0);
-  const smoothedTimeRef = useRef<number>(0);
-  const isSeekingRef = useRef<boolean>(false);
+  const wrapperRef = useRef<HTMLDivElement | null>(null);
+  const desiredTimeRef = useRef(0);
+  const smoothedTimeRef = useRef(0);
+  const isSeekingRef = useRef(false);
   const rafIdRef = useRef<number | null>(null);
 
   const rawParallaxX = useMotionValue(0);
@@ -27,22 +26,22 @@ export function BackgroundVideo() {
 
   const flushSeekQueue = () => {
     const video = videoRef.current;
-    if (!video || !Number.isFinite(video.duration) || video.duration <= 0) {
-      return;
-    }
-    if (video.readyState < 1 || isSeekingRef.current) {
-      return;
-    }
-    if (Math.abs(video.currentTime - smoothedTimeRef.current) > 0.008) {
+    if (!video || !Number.isFinite(video.duration) || video.duration <= 0) return;
+    if (video.readyState < 2 || isSeekingRef.current) return;
+
+    if (Math.abs(video.currentTime - smoothedTimeRef.current) > 0.025) {
       isSeekingRef.current = true;
-      video.currentTime = smoothedTimeRef.current;
+      try {
+        video.currentTime = smoothedTimeRef.current;
+      } catch {
+        isSeekingRef.current = false;
+      }
     }
   };
 
   useEffect(() => {
     let active = true;
 
-    // On-demand TypeScript rAF loop: runs only while catching up to cursor delta and stops cleanly at rest
     const scheduleSeekTick = () => {
       if (!active || rafIdRef.current !== null) return;
       rafIdRef.current = window.requestAnimationFrame(tick);
@@ -53,11 +52,11 @@ export function BackgroundVideo() {
       if (!active) return;
 
       const diff = desiredTimeRef.current - smoothedTimeRef.current;
-      if (Math.abs(diff) > 0.002) {
-        smoothedTimeRef.current += diff * 0.24;
+      if (Math.abs(diff) > 0.015) {
+        smoothedTimeRef.current += diff * 0.28;
         flushSeekQueue();
         scheduleSeekTick();
-      } else if (smoothedTimeRef.current !== desiredTimeRef.current) {
+      } else {
         smoothedTimeRef.current = desiredTimeRef.current;
         flushSeekQueue();
       }
@@ -65,47 +64,52 @@ export function BackgroundVideo() {
 
     const handleMouseMove = (event: MouseEvent) => {
       const video = videoRef.current;
-      const currentX = event.clientX;
-      const currentY = event.clientY;
+      const wrapper = wrapperRef.current;
+      if (!video || !wrapper) return;
+
+      const rect = wrapper.getBoundingClientRect();
+      const insideVideo =
+        event.clientX >= rect.left &&
+        event.clientX <= rect.right &&
+        event.clientY >= rect.top &&
+        event.clientY <= rect.bottom;
+
+      if (!insideVideo) return;
 
       if (!prefersReducedMotion) {
-        const normX = window.innerWidth > 0 ? currentX / window.innerWidth - 0.5 : 0;
-        const normY = window.innerHeight > 0 ? currentY / window.innerHeight - 0.5 : 0;
+        const normX = (event.clientX - rect.left) / Math.max(rect.width, 1) - 0.5;
+        const normY = (event.clientY - rect.top) / Math.max(rect.height, 1) - 0.5;
         rawParallaxX.set(normX * -14);
         rawParallaxY.set(normY * -8);
         rawRotateY.set(normX * 7);
         rawRotateX.set(normY * -5);
       }
 
-      if (prevXRef.current === null) {
-        prevXRef.current = currentX;
-        return;
-      }
+      if (!Number.isFinite(video.duration) || video.duration <= 0) return;
 
-      const delta = currentX - prevXRef.current;
-      prevXRef.current = currentX;
-
-      if (!video || !Number.isFinite(video.duration) || video.duration <= 0) {
-        return;
-      }
-
-      desiredTimeRef.current = computeScrubTargetTime({
-        currentTargetTime: desiredTimeRef.current,
-        deltaX: delta,
-        viewportWidth: window.innerWidth,
-        duration: video.duration,
-        sensitivity: SCRUB_SENSITIVITY,
-      });
+      // The cursor's horizontal position over the video selects the matching frame.
+      const progress = Math.min(1, Math.max(0, (event.clientX - rect.left) / Math.max(rect.width, 1)));
+      const safeDuration = Math.max(0, video.duration - 0.05);
+      desiredTimeRef.current = progress * safeDuration;
       scheduleSeekTick();
     };
 
+    const handleMouseLeave = () => {
+      rawParallaxX.set(0);
+      rawParallaxY.set(0);
+      rawRotateX.set(0);
+      rawRotateY.set(0);
+    };
+
     window.addEventListener('mousemove', handleMouseMove, { passive: true });
+    window.addEventListener('blur', handleMouseLeave);
+
     const touchQuery = window.matchMedia('(pointer: coarse)');
     const videoEl = videoRef.current;
     if (touchQuery.matches && videoEl && !prefersReducedMotion) {
       videoEl.loop = true;
-      const p = videoEl.play();
-      if (p && typeof p.catch === 'function') p.catch(() => {});
+      const playPromise = videoEl.play();
+      if (playPromise && typeof playPromise.catch === 'function') playPromise.catch(() => {});
     }
 
     return () => {
@@ -115,6 +119,7 @@ export function BackgroundVideo() {
         rafIdRef.current = null;
       }
       window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('blur', handleMouseLeave);
     };
   }, [prefersReducedMotion, rawParallaxX, rawParallaxY, rawRotateX, rawRotateY]);
 
@@ -123,8 +128,16 @@ export function BackgroundVideo() {
     flushSeekQueue();
   };
 
+  const handleLoadedMetadata = () => {
+    const video = videoRef.current;
+    if (!video || !Number.isFinite(video.duration) || video.duration <= 0) return;
+    desiredTimeRef.current = Math.min(desiredTimeRef.current, Math.max(0, video.duration - 0.05));
+    smoothedTimeRef.current = desiredTimeRef.current;
+  };
+
   return (
     <motion.div
+      ref={wrapperRef}
       aria-hidden="true"
       initial={{ opacity: 0, scale: 0.985 }}
       animate={{ opacity: 1, scale: 1 }}
@@ -146,6 +159,7 @@ export function BackgroundVideo() {
           muted
           playsInline
           preload="auto"
+          onLoadedMetadata={handleLoadedMetadata}
           onSeeked={handleSeeked}
           aria-hidden="true"
           data-testid="background-video"
