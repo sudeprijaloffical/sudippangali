@@ -1,8 +1,10 @@
-export const DRAKO_HERO_PORTRAIT_URL =
-  `${import.meta.env.BASE_URL}assets/aistudio/a157d683-fd1f-4aff-ba58-a5f50b1277f3_1fadc6c0.png`;
+import { publicAssetUrl } from '../config/portfolio';
 
-export const DRAKO_ABOUT_SPRITE_URL =
-  'https://images.higgs.ai/?default=1&output=webp&w=1280&q=85&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261202_120353_fd1cf6c1-1f88-4808-8064-2dc8c83929f0.png';
+export const DRAKO_HERO_PORTRAIT_URL = publicAssetUrl(
+  'assets/aistudio/a157d683-fd1f-4aff-ba58-a5f50b1277f3_1fadc6c0.png',
+);
+
+export const DRAKO_ABOUT_SPRITE_URL = publicAssetUrl('assets/aistudio/about_corner_props.webp');
 
 export interface DrakoCornerProp {
   id: string;
@@ -86,7 +88,7 @@ export const DRAKO_SERVICES: DrakoServiceItem[] = [
     number: '03',
     title: 'Branding',
     description:
-      'Crafting cohesive visual identities -- from logos to full brand systems -- that communicate a clear and memorable presence.',
+      'Crafting cohesive visual identities — from logos to full brand systems — that communicate a clear and memorable presence.',
   },
   {
     number: '04',
@@ -120,17 +122,17 @@ export const DRAKO_PROJECTS: DrakoProjectItem[] = [
     layout: 'posters-3',
     designs: [
       {
-        src: `${import.meta.env.BASE_URL}assets/aistudio/Lavender_perfume_33ff4750.jpg`,
+        src: publicAssetUrl('assets/aistudio/Lavender_perfume_33ff4750.jpg'),
         title: 'Luxury Lavender Perfume',
         subtitle: '3D Botanical Fragrance Campaign',
       },
       {
-        src: `${import.meta.env.BASE_URL}assets/aistudio/Headphone_design_2e5611a0.jpg`,
+        src: publicAssetUrl('assets/aistudio/Headphone_design_2e5611a0.jpg'),
         title: 'Premium Wireless Studio',
         subtitle: 'Hardware Feature Poster',
       },
       {
-        src: `${import.meta.env.BASE_URL}assets/aistudio/headphone_9f86841e.jpg`,
+        src: publicAssetUrl('assets/aistudio/headphone_9f86841e.jpg'),
         title: 'AirPods Max Spatial Audio',
         subtitle: 'Minimalist Product Breakdown',
       },
@@ -143,22 +145,22 @@ export const DRAKO_PROJECTS: DrakoProjectItem[] = [
     layout: 'posters-4',
     designs: [
       {
-        src: `${import.meta.env.BASE_URL}assets/aistudio/e_sewa_7f905c5a.jpg`,
+        src: publicAssetUrl('assets/aistudio/e_sewa_7f905c5a.jpg'),
         title: 'eSewa — Connecting Every Nepal',
         subtitle: 'Digital Wallet Brand Campaign',
       },
       {
-        src: `${import.meta.env.BASE_URL}assets/aistudio/khalti_df9960da.jpg`,
+        src: publicAssetUrl('assets/aistudio/khalti_df9960da.jpg'),
         title: 'Khalti Cable Smart Pay',
         subtitle: 'App Payment Launch Visual',
       },
       {
-        src: `${import.meta.env.BASE_URL}assets/aistudio/Brand_up_031e192f.jpg`,
+        src: publicAssetUrl('assets/aistudio/Brand_up_031e192f.jpg'),
         title: 'BrandUP Loyalty Studio',
         subtitle: 'B2B Social Infographic',
       },
       {
-        src: `${import.meta.env.BASE_URL}assets/aistudio/E-planet_edu_ganesh_chaturthi_post_7dd3f5fe.jpg`,
+        src: publicAssetUrl('assets/aistudio/E-planet_edu_ganesh_chaturthi_post_7dd3f5fe.jpg'),
         title: 'e-Planet Ganesh Chaturthi',
         subtitle: 'Festive Education Social Post',
       },
@@ -171,17 +173,17 @@ export const DRAKO_PROJECTS: DrakoProjectItem[] = [
     layout: 'posters-3',
     designs: [
       {
-        src: `${import.meta.env.BASE_URL}assets/aistudio/Foodmandu_127860ac.jpg`,
+        src: publicAssetUrl('assets/aistudio/Foodmandu_127860ac.jpg'),
         title: 'Foodmandu Fast Delivery',
         subtitle: 'Brand Mobility Ad Creative',
       },
       {
-        src: `${import.meta.env.BASE_URL}assets/aistudio/METHI_7bf10c6c.jpg`,
+        src: publicAssetUrl('assets/aistudio/METHI_7bf10c6c.jpg'),
         title: 'Simply Roasted Methi Crisps',
         subtitle: 'FMCG Packaging & Ad Poster',
       },
       {
-        src: `${import.meta.env.BASE_URL}assets/aistudio/FOOD_DESIGN_12b79127.jpg`,
+        src: publicAssetUrl('assets/aistudio/FOOD_DESIGN_12b79127.jpg'),
         title: 'Eat Any Time — Hot Fresh Best',
         subtitle: 'Restaurant Social Menu Ad',
       },
@@ -194,17 +196,17 @@ export const DRAKO_PROJECTS: DrakoProjectItem[] = [
     layout: 'posters-3',
     designs: [
       {
-        src: `${import.meta.env.BASE_URL}assets/aistudio/GURASS_Retro_10bdab32.png`,
+        src: publicAssetUrl('assets/aistudio/GURASS_Retro_10bdab32.png'),
         title: 'Gurass Retro Vinyl Edition',
         subtitle: 'Botanical Editorial Poster',
       },
       {
-        src: `${import.meta.env.BASE_URL}assets/aistudio/Patan_Durnar_Square_cb87679a.jpg`,
+        src: publicAssetUrl('assets/aistudio/Patan_Durnar_Square_cb87679a.jpg'),
         title: 'Patan Durbar Square',
         subtitle: 'UNESCO Heritage Typography',
       },
       {
-        src: `${import.meta.env.BASE_URL}assets/aistudio/podcast_117173cf.jpg`,
+        src: publicAssetUrl('assets/aistudio/podcast_117173cf.jpg'),
         title: 'Studio Sudeep Talk Show',
         subtitle: 'Podcast Key Art & Identity',
       },
@@ -217,27 +219,27 @@ export const DRAKO_PROJECTS: DrakoProjectItem[] = [
     layout: 'thumbnails-5',
     designs: [
       {
-        src: `${import.meta.env.BASE_URL}assets/aistudio/food_hunt_f4970711.jpg`,
+        src: publicAssetUrl('assets/aistudio/food_hunt_f4970711.jpg'),
         title: 'Nakhipot Food Hunt',
         subtitle: 'High-CTR Street Food Episode',
       },
       {
-        src: `${import.meta.env.BASE_URL}assets/aistudio/Boudha_food_hunt_bc8b03ae.jpg`,
+        src: publicAssetUrl('assets/aistudio/Boudha_food_hunt_bc8b03ae.jpg'),
         title: 'Boudha Food Hunt',
         subtitle: 'Culinary Travel Episode',
       },
       {
-        src: `${import.meta.env.BASE_URL}assets/aistudio/pokhara_series_2_a6cae8af.jpg`,
+        src: publicAssetUrl('assets/aistudio/pokhara_series_2_a6cae8af.jpg'),
         title: 'Chicken Diamond — Pokhara Series',
         subtitle: 'Himali Foodie Collaboration',
       },
       {
-        src: `${import.meta.env.BASE_URL}assets/aistudio/pokhara_meat_hunt_e3a29a45.jpg`,
+        src: publicAssetUrl('assets/aistudio/pokhara_meat_hunt_e3a29a45.jpg'),
         title: 'Pokhara Meat Hunt',
         subtitle: 'Regional Feast Thumbnail',
       },
       {
-        src: `${import.meta.env.BASE_URL}assets/aistudio/current_point_5_72916194.jpg`,
+        src: publicAssetUrl('assets/aistudio/current_point_5_72916194.jpg'),
         title: 'Current Point 100+ Dishes',
         subtitle: 'Brand Collaboration Episode',
       },

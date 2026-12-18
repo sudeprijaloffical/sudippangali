@@ -164,3 +164,91 @@ test('createRateLimiter throttles requests exceeding window limit', () => {
   assert.equal(allow('5.6.7.8', 3000), true);
   assert.equal(allow('1.2.3.4', 65_000), true);
 });
+
+test('isAllowedOrigin permits explicit ALLOWED_ORIGINS and rejects unlisted origins', () => {
+  assert.equal(
+    isAllowedOrigin(
+      'https://sudeprijaloffical.github.io',
+      'api.example.com',
+      undefined,
+      'https://sudeprijaloffical.github.io, https://other.example.com',
+    ),
+    true,
+  );
+  assert.equal(
+    isAllowedOrigin(
+      'https://attacker.example.com',
+      'api.example.com',
+      undefined,
+      'https://sudeprijaloffical.github.io',
+    ),
+    false,
+  );
+});
+
+test('sendContactInquiry falls back from port 465 to 587 when Gmail port 465 times out', async () => {
+  const triedPorts: number[] = [];
+  const validated = validateContactPayload({
+    name: 'Sam',
+    email: 'sam@acme.org',
+    subject: 'Project Inquiry',
+    message: 'Testing SMTP port fallback delivery.',
+  });
+  assert.equal(validated.ok, true);
+  if (!validated.ok) return;
+
+  const result = await sendContactInquiry(validated.data, {
+    env: { GMAIL_APP_PASSWORD: 'abcd efgh ijkl mnop' },
+    createSmtpTransport: ((cfg: { port?: number }) => {
+      const port = cfg.port ?? 0;
+      triedPorts.push(port);
+      return {
+        async sendMail() {
+          if (port === 465) {
+            const err = new Error('Connection timed out') as Error & { code?: string };
+            err.code = 'ETIMEDOUT';
+            throw err;
+          }
+        },
+      };
+    }) as unknown as typeof import('nodemailer').default.createTransport,
+  });
+
+  assert.deepEqual(triedPorts, [465, 587]);
+  assert.equal(result.ok, true);
+});
+
+test('sendContactInquiry falls back to SMTP if Resend rejects and returns 502 if no SMTP is set', async () => {
+  const validated = validateContactPayload({
+    name: 'Sam',
+    email: 'sam@acme.org',
+    subject: 'Inquiry',
+    message: 'Testing Resend rejection fallback handling.',
+  });
+  assert.equal(validated.ok, true);
+  if (!validated.ok) return;
+
+  const rejectFetch = (async () =>
+    new Response(JSON.stringify({ message: 'API key is invalid' }), { status: 403 })) as typeof fetch;
+
+  const res502 = await sendContactInquiry(validated.data, {
+    env: { RESEND_API_KEY: 're_bad' },
+    fetchFn: rejectFetch,
+  });
+  assert.equal(res502.ok, false);
+  assert.equal(res502.statusCode, 502);
+  assert.equal(res502.code, 'DELIVERY_FAILED');
+
+  let smtpDelivered = false;
+  const resSmtp = await sendContactInquiry(validated.data, {
+    env: { RESEND_API_KEY: 're_bad', GMAIL_APP_PASSWORD: 'abcd efgh ijkl mnop' },
+    fetchFn: rejectFetch,
+    createSmtpTransport: (() => ({
+      async sendMail() {
+        smtpDelivered = true;
+      },
+    })) as unknown as typeof import('nodemailer').default.createTransport,
+  });
+  assert.equal(smtpDelivered, true);
+  assert.equal(resSmtp.ok, true);
+});

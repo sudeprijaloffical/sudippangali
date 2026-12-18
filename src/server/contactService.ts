@@ -41,6 +41,7 @@ export interface EmailEnvConfig {
   SMTP_PASS?: string;
   SMTP_FROM?: string;
   APP_URL?: string;
+  ALLOWED_ORIGINS?: string;
 }
 
 export interface ContactServiceDeps {
@@ -74,12 +75,16 @@ export function isAllowedOrigin(
   originHeader: string | undefined,
   expectedHost: string | undefined,
   appUrl: string | undefined,
+  allowedOrigins?: string | undefined,
 ): boolean {
   if (!originHeader) return true;
 
   let originHost = '';
+  let parsedOrigin = '';
   try {
-    originHost = new URL(originHeader).host.toLowerCase();
+    const url = new URL(originHeader);
+    originHost = url.host.toLowerCase();
+    parsedOrigin = url.origin.toLowerCase();
   } catch {
     return false;
   }
@@ -87,6 +92,16 @@ export function isAllowedOrigin(
   const normalizedExpected = expectedHost?.split(',')[0]?.trim().toLowerCase() ?? '';
   if (normalizedExpected && originHost === normalizedExpected) {
     return true;
+  }
+
+  if (allowedOrigins) {
+    const explicitList = allowedOrigins
+      .split(',')
+      .map((entry) => entry.trim().toLowerCase().replace(/\/+$/, ''))
+      .filter(Boolean);
+    if (explicitList.includes(parsedOrigin)) {
+      return true;
+    }
   }
 
   if (appUrl) {
@@ -109,7 +124,13 @@ export function isAllowedOrigin(
     }
   }
 
-  const isLoopback = (h: string) => h.startsWith('localhost:') || h.startsWith('127.0.0.1:');
+  const isLoopback = (h: string) =>
+    h === 'localhost' ||
+    h.startsWith('localhost:') ||
+    h === '127.0.0.1' ||
+    h.startsWith('127.0.0.1:') ||
+    h === '[::1]' ||
+    h.startsWith('[::1]:');
   if (isLoopback(originHost) && isLoopback(normalizedExpected)) {
     return true;
   }
@@ -228,39 +249,42 @@ export async function sendContactInquiry(
   const fullSubject = `[Portfolio] ${input.subject} — ${input.name}`;
 
   // 1. Resend HTTP API when configured
+  let resendRejectionMessage: string | null = null;
   const resendApiKey = env.RESEND_API_KEY?.trim();
   if (resendApiKey) {
-    const res = await fetchImpl('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${resendApiKey}`,
-        'Content-Type': 'application/json',
-      },
-      signal: AbortSignal.timeout(8000),
-      body: JSON.stringify({
-        from: env.SMTP_FROM?.trim() || 'Portfolio Contact <onboarding@resend.dev>',
-        to: [recipientEmail],
-        reply_to: input.email,
-        subject: fullSubject,
-        text: buildTextEmail(input),
-        html: buildHtmlEmail(input),
-      }),
-    });
+    try {
+      const res = await fetchImpl('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${resendApiKey}`,
+          'Content-Type': 'application/json',
+        },
+        signal: AbortSignal.timeout(8000),
+        body: JSON.stringify({
+          from: env.SMTP_FROM?.trim() || 'Portfolio Contact <onboarding@resend.dev>',
+          to: [recipientEmail],
+          reply_to: input.email,
+          subject: fullSubject,
+          text: buildTextEmail(input),
+          html: buildHtmlEmail(input),
+        }),
+      });
 
-    if (!res.ok) {
-      return {
-        ok: false,
-        code: 'DELIVERY_FAILED',
-        message: 'Email provider rejected the request. Please verify RESEND_API_KEY and try again.',
-        statusCode: 502,
-      };
+      if (res.ok) {
+        return {
+          ok: true,
+          message: 'Message sent! Thank you for reaching out.',
+          statusCode: 200,
+        };
+      }
+
+      const errorPayload = (await res.json().catch(() => ({}))) as { message?: string };
+      resendRejectionMessage =
+        errorPayload.message ||
+        'Email provider rejected the request. Please verify RESEND_API_KEY and try again.';
+    } catch {
+      resendRejectionMessage = 'Unable to reach Resend email service right now.';
     }
-
-    return {
-      ok: true,
-      message: 'Message sent! Thank you for reaching out.',
-      statusCode: 200,
-    };
   }
 
   // 2. Direct SMTP / Gmail App Password when configured
@@ -272,33 +296,62 @@ export async function sendContactInquiry(
     env.SMTP_USER?.trim() || env.GMAIL_USER?.trim() || (smtpPass ? recipientEmail : '');
 
   if (smtpUser && smtpPass) {
-    const port = Number(env.SMTP_PORT) || 465;
-    const transporter = createTransport({
-      host,
-      port,
-      secure: port === 465,
-      connectionTimeout: 6000,
-      greetingTimeout: 6000,
-      socketTimeout: 8000,
-      auth: {
-        user: smtpUser,
-        pass: smtpPass,
-      },
-    });
+    const explicitPort = env.SMTP_PORT?.trim() ? Number(env.SMTP_PORT) : null;
+    const portsToTry = explicitPort
+      ? [explicitPort]
+      : host === 'smtp.gmail.com'
+        ? [465, 587]
+        : [465];
 
-    await transporter.sendMail({
+    const mailPayload = {
       from: env.SMTP_FROM?.trim() || `"Portfolio Contact" <${smtpUser}>`,
       to: recipientEmail,
       replyTo: `"${input.name}" <${input.email}>`,
       subject: fullSubject,
       text: buildTextEmail(input),
       html: buildHtmlEmail(input),
-    });
+    };
 
+    let lastError: unknown = null;
+    for (const port of portsToTry) {
+      try {
+        const transporter = createTransport({
+          host,
+          port,
+          secure: port === 465,
+          connectionTimeout: 6000,
+          greetingTimeout: 6000,
+          socketTimeout: 8000,
+          auth: {
+            user: smtpUser,
+            pass: smtpPass,
+          },
+        });
+        await transporter.sendMail(mailPayload);
+        return {
+          ok: true,
+          message: 'Message sent! Thank you for reaching out.',
+          statusCode: 200,
+        };
+      } catch (err) {
+        lastError = err;
+        const errCode = (err as { code?: string })?.code ?? '';
+        // Do not retry different ports if credentials themselves were rejected
+        if (errCode === 'EAUTH') {
+          throw err;
+        }
+      }
+    }
+
+    throw lastError ?? new Error('SMTP delivery failed');
+  }
+
+  if (resendRejectionMessage) {
     return {
-      ok: true,
-      message: 'Message sent! Thank you for reaching out.',
-      statusCode: 200,
+      ok: false,
+      code: 'DELIVERY_FAILED',
+      message: resendRejectionMessage,
+      statusCode: 502,
     };
   }
 

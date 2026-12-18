@@ -6,9 +6,7 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
-    // This repository is published as a GitHub Pages project site.
-    // Keep this path aligned with https://sudeprijaloffical.github.io/sudippangalio/
-    base: '/sudippangalio/',
+    base: './',
     plugins: [
       react(),
       tailwindcss(),
