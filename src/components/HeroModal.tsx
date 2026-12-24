@@ -35,6 +35,8 @@ interface HeroModalProps {
   activePanel: ActivePanel;
   onClose: () => void;
   onOpenShowcase?: () => void;
+  onOpenResume?: () => void;
+  onOpenCertificates?: () => void;
 }
 
 function TopicCardIcon({ icon }: { icon: PortfolioTopicItem['icon'] }) {
@@ -84,7 +86,13 @@ function TopicCardIcon({ icon }: { icon: PortfolioTopicItem['icon'] }) {
   }
 }
 
-export function HeroModal({ activePanel, onClose, onOpenShowcase }: HeroModalProps) {
+export function HeroModal({
+  activePanel,
+  onClose,
+  onOpenShowcase,
+  onOpenResume,
+  onOpenCertificates,
+}: HeroModalProps) {
   const [senderName, setSenderName] = useState('');
   const [senderEmail, setSenderEmail] = useState('');
   const [subject, setSubject] = useState('');
@@ -324,7 +332,7 @@ export function HeroModal({ activePanel, onClose, onOpenShowcase }: HeroModalPro
                   ))}
                 </div>
 
-                {activePanel === 'about' && onOpenShowcase && (
+                {activePanel === 'about' && (onOpenShowcase || onOpenResume) && (
                   <div className="mt-5 flex flex-wrap items-center justify-between gap-3 pt-1">
                     <div className="flex items-center gap-2">
                       {PORTFOLIO_SOCIAL_LINKS.map((social) => (
@@ -345,16 +353,50 @@ export function HeroModal({ activePanel, onClose, onOpenShowcase }: HeroModalPro
                       ))}
                     </div>
 
+                    <div className="flex flex-wrap items-center gap-2">
+                      {onOpenResume && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onClose();
+                            onOpenResume();
+                          }}
+                          className="inline-flex items-center gap-2 rounded-full border border-[#2A0A0C]/15 bg-white/95 px-4 py-2.5 text-[13px] font-semibold text-[#2A0A0C] transition-colors hover:bg-white hover:text-[#8B0D18] cursor-pointer whitespace-nowrap shrink-0"
+                        >
+                          <span>View Text CV</span>
+                        </button>
+                      )}
+
+                      {onOpenShowcase && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onClose();
+                            onOpenShowcase();
+                          }}
+                          data-cursor-tone="accent"
+                          className="inline-flex items-center gap-2 rounded-full bg-gradient-to-b from-[#9B1622] to-[#7D0A14] px-5 py-2.5 text-[13.5px] font-semibold text-white shadow-[0_10px_22px_-8px_rgba(139,13,24,0.5)] transition-all hover:brightness-110 cursor-pointer whitespace-nowrap shrink-0"
+                        >
+                          <span>View Full Project Gallery</span>
+                          <ArrowUpRight className="h-4 w-4" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {activePanel === 'cybersecurity' && onOpenCertificates && (
+                  <div className="mt-5 flex flex-wrap items-center justify-end gap-3 pt-1">
                     <button
                       type="button"
                       onClick={() => {
                         onClose();
-                        onOpenShowcase();
+                        onOpenCertificates();
                       }}
                       data-cursor-tone="accent"
                       className="inline-flex items-center gap-2 rounded-full bg-gradient-to-b from-[#9B1622] to-[#7D0A14] px-5 py-2.5 text-[13.5px] font-semibold text-white shadow-[0_10px_22px_-8px_rgba(139,13,24,0.5)] transition-all hover:brightness-110 cursor-pointer whitespace-nowrap shrink-0"
                     >
-                      <span>View Full Project Gallery</span>
+                      <span>View Verified Certificates</span>
                       <ArrowUpRight className="h-4 w-4" />
                     </button>
                   </div>

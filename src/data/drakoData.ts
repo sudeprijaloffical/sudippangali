@@ -74,27 +74,27 @@ export interface DrakoServiceItem {
 export const DRAKO_SERVICES: DrakoServiceItem[] = [
   {
     number: '01',
-    title: 'Rendering',
+    title: 'Thumbnail Design',
     description:
-      'High-quality, photorealistic renders that showcase designs with custom lighting, textures, and materials to bring concepts to life.',
+      'High-CTR YouTube thumbnails crafted with bold typography, expressive framing, and strong color contrast built to earn clicks.',
   },
   {
     number: '02',
-    title: 'Motion Design',
+    title: 'Social Media Design',
     description:
-      'Dynamic animations and motion graphics that add energy and storytelling to brands, products, and digital experiences.',
+      'Scroll-stopping campaign posts, product ads, and festive creatives tailored for brands, creators, and local businesses.',
   },
   {
     number: '03',
-    title: 'Branding',
+    title: 'Branding & Identity',
     description:
-      'Crafting cohesive visual identities — from logos to full brand systems — that communicate a clear and memorable presence.',
+      'Cohesive visual identities — from logos and color systems to campaign key art — that make every brand feel memorable.',
   },
   {
     number: '04',
-    title: 'Web Design',
+    title: 'Typography & Layout',
     description:
-      'Designing clean, modern, and conversion-focused websites with attention to layout, typography, and user experience.',
+      'Balanced poster compositions, packaging visuals, and editorial layouts shaped for instant readability and visual impact.',
   },
 ];
 
@@ -102,6 +102,9 @@ export interface DrakoDesignAsset {
   src: string;
   title: string;
   subtitle: string;
+  context?: string;
+  role?: string;
+  tools?: readonly string[];
 }
 
 export type DrakoProjectLayout = 'posters-3' | 'posters-4' | 'thumbnails-5';
@@ -125,16 +128,25 @@ export const DRAKO_PROJECTS: DrakoProjectItem[] = [
         src: publicAssetUrl('assets/aistudio/Lavender_perfume_33ff4750.jpg'),
         title: 'Luxury Lavender Perfume',
         subtitle: '3D Botanical Fragrance Campaign',
+        context: 'Concept Key Visual',
+        role: 'Art Direction & Compositing',
+        tools: ['Adobe Photoshop', 'Adobe Lightroom'],
       },
       {
         src: publicAssetUrl('assets/aistudio/Headphone_design_2e5611a0.jpg'),
         title: 'Premium Wireless Studio',
         subtitle: 'Hardware Feature Poster',
+        context: 'Product Ad Study',
+        role: 'Poster & Lighting Design',
+        tools: ['Adobe Photoshop', 'Adobe Illustrator'],
       },
       {
         src: publicAssetUrl('assets/aistudio/headphone_9f86841e.jpg'),
         title: 'AirPods Max Spatial Audio',
         subtitle: 'Minimalist Product Breakdown',
+        context: 'Editorial Spec Study',
+        role: 'Typography & Layout',
+        tools: ['Adobe Photoshop', 'Figma'],
       },
     ],
   },
@@ -148,21 +160,33 @@ export const DRAKO_PROJECTS: DrakoProjectItem[] = [
         src: publicAssetUrl('assets/aistudio/e_sewa_7f905c5a.jpg'),
         title: 'eSewa — Connecting Every Nepal',
         subtitle: 'Digital Wallet Brand Campaign',
+        context: 'Campaign Spec Study',
+        role: 'Social Campaign Design',
+        tools: ['Adobe Photoshop', 'Adobe Illustrator'],
       },
       {
         src: publicAssetUrl('assets/aistudio/khalti_df9960da.jpg'),
         title: 'Khalti Cable Smart Pay',
         subtitle: 'App Payment Launch Visual',
+        context: 'Campaign Spec Study',
+        role: 'Social Post & Visual Direction',
+        tools: ['Adobe Photoshop', 'Canva'],
       },
       {
         src: publicAssetUrl('assets/aistudio/Brand_up_031e192f.jpg'),
         title: 'BrandUP Loyalty Studio',
         subtitle: 'B2B Social Infographic',
+        context: 'Marketing Visual',
+        role: 'Information & Layout Design',
+        tools: ['Adobe Illustrator', 'Canva'],
       },
       {
         src: publicAssetUrl('assets/aistudio/E-planet_edu_ganesh_chaturthi_post_7dd3f5fe.jpg'),
         title: 'e-Planet Ganesh Chaturthi',
         subtitle: 'Festive Education Social Post',
+        context: 'Festive Social Creative',
+        role: 'Graphic & Typography Design',
+        tools: ['Adobe Photoshop', 'Adobe Lightroom'],
       },
     ],
   },
@@ -176,16 +200,25 @@ export const DRAKO_PROJECTS: DrakoProjectItem[] = [
         src: publicAssetUrl('assets/aistudio/Foodmandu_127860ac.jpg'),
         title: 'Foodmandu Fast Delivery',
         subtitle: 'Brand Mobility Ad Creative',
+        context: 'Food Tech Ad Study',
+        role: 'Key Visual & Manipulation',
+        tools: ['Adobe Photoshop', 'Adobe Lightroom'],
       },
       {
         src: publicAssetUrl('assets/aistudio/METHI_7bf10c6c.jpg'),
         title: 'Simply Roasted Methi Crisps',
         subtitle: 'FMCG Packaging & Ad Poster',
+        context: 'Packaging Concept',
+        role: 'Packaging & Ad Design',
+        tools: ['Adobe Photoshop', 'Adobe Illustrator'],
       },
       {
         src: publicAssetUrl('assets/aistudio/FOOD_DESIGN_12b79127.jpg'),
         title: 'Eat Any Time — Hot Fresh Best',
         subtitle: 'Restaurant Social Menu Ad',
+        context: 'Hospitality Creative',
+        role: 'Menu & Social Post Design',
+        tools: ['Adobe Photoshop', 'Canva'],
       },
     ],
   },
@@ -199,16 +232,25 @@ export const DRAKO_PROJECTS: DrakoProjectItem[] = [
         src: publicAssetUrl('assets/aistudio/GURASS_Retro_10bdab32.png'),
         title: 'Gurass Retro Vinyl Edition',
         subtitle: 'Botanical Editorial Poster',
+        context: 'Print & Identity Series',
+        role: 'Poster & Color Grading',
+        tools: ['Adobe Photoshop', 'Adobe Illustrator'],
       },
       {
         src: publicAssetUrl('assets/aistudio/Patan_Durnar_Square_cb87679a.jpg'),
         title: 'Patan Durbar Square',
         subtitle: 'UNESCO Heritage Typography',
+        context: 'Cultural Heritage Print',
+        role: 'Editorial Typography',
+        tools: ['Adobe Illustrator', 'Adobe Lightroom'],
       },
       {
         src: publicAssetUrl('assets/aistudio/podcast_117173cf.jpg'),
         title: 'Studio Sudeep Talk Show',
         subtitle: 'Podcast Key Art & Identity',
+        context: 'Creator Show Branding',
+        role: 'Key Art & Visual Identity',
+        tools: ['Adobe Photoshop', 'CapCut'],
       },
     ],
   },
@@ -222,26 +264,41 @@ export const DRAKO_PROJECTS: DrakoProjectItem[] = [
         src: publicAssetUrl('assets/aistudio/food_hunt_f4970711.jpg'),
         title: 'Nakhipot Food Hunt',
         subtitle: 'High-CTR Street Food Episode',
+        context: 'Gurung Eating Channel',
+        role: 'Thumbnail Designer',
+        tools: ['Adobe Photoshop', 'Adobe Lightroom'],
       },
       {
         src: publicAssetUrl('assets/aistudio/Boudha_food_hunt_bc8b03ae.jpg'),
         title: 'Boudha Food Hunt',
         subtitle: 'Culinary Travel Episode',
+        context: 'Gurung Eating Channel',
+        role: 'Thumbnail Designer',
+        tools: ['Adobe Photoshop', 'Adobe Lightroom'],
       },
       {
         src: publicAssetUrl('assets/aistudio/pokhara_series_2_a6cae8af.jpg'),
         title: 'Chicken Diamond — Pokhara Series',
         subtitle: 'Himali Foodie Collaboration',
+        context: 'Creator Collaboration',
+        role: 'Thumbnail Designer',
+        tools: ['Adobe Photoshop', 'Canva'],
       },
       {
         src: publicAssetUrl('assets/aistudio/pokhara_meat_hunt_e3a29a45.jpg'),
         title: 'Pokhara Meat Hunt',
         subtitle: 'Regional Feast Thumbnail',
+        context: 'Gurung Eating Channel',
+        role: 'Thumbnail Designer',
+        tools: ['Adobe Photoshop', 'Adobe Lightroom'],
       },
       {
         src: publicAssetUrl('assets/aistudio/current_point_5_72916194.jpg'),
         title: 'Current Point 100+ Dishes',
         subtitle: 'Brand Collaboration Episode',
+        context: 'Gurung Eating Channel',
+        role: 'Thumbnail Designer',
+        tools: ['Adobe Photoshop', 'Adobe Lightroom'],
       },
     ],
   },

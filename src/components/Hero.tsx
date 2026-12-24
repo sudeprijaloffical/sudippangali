@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { ArrowRight, Menu, X } from 'lucide-react';
 import { BackgroundGlow } from './BackgroundGlow';
@@ -20,6 +20,7 @@ interface HeroProps {
   activePanel: ActivePanel;
   onOpenPanel: (panel: Exclude<ActivePanel, null>) => void;
   onScrollToShowcase: () => void;
+  onScrollToSection: (sectionId: string) => void;
 }
 
 function resolveActiveNav(panel: ActivePanel): HeroNavId {
@@ -67,10 +68,47 @@ function MouseScrollIcon() {
   );
 }
 
-export function Hero({ activePanel, onOpenPanel, onScrollToShowcase }: HeroProps) {
+export function Hero({ activePanel, onOpenPanel, onScrollToShowcase, onScrollToSection }: HeroProps) {
   const prefersReducedMotion = useReducedMotion();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const activeNav = resolveActiveNav(activePanel);
+  const [scrollSection, setScrollSection] = useState<HeroNavId>('home');
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    const updateScrollState = () => {
+      const y = window.scrollY;
+      setIsScrolled(y > 32);
+
+      const probe = y + window.innerHeight * 0.34;
+      const resumeEl = document.getElementById('resume-cv');
+      const certsEl = document.getElementById('certificates');
+      const projectsEl = document.getElementById('projects-showcase');
+      const aboutEl = document.getElementById('about-showcase');
+
+      const docTop = (el: HTMLElement | null) =>
+        el ? el.getBoundingClientRect().top + y : Number.POSITIVE_INFINITY;
+
+      if (probe >= docTop(certsEl) || probe >= docTop(resumeEl)) {
+        setScrollSection('skills');
+      } else if (probe >= docTop(projectsEl)) {
+        setScrollSection('projects');
+      } else if (probe >= docTop(aboutEl)) {
+        setScrollSection('about');
+      } else {
+        setScrollSection('home');
+      }
+    };
+
+    updateScrollState();
+    window.addEventListener('scroll', updateScrollState, { passive: true });
+    window.addEventListener('resize', updateScrollState, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', updateScrollState);
+      window.removeEventListener('resize', updateScrollState);
+    };
+  }, []);
+
+  const activeNav: HeroNavId = activePanel ? resolveActiveNav(activePanel) : scrollSection;
 
   const handleNavClick = (id: HeroNavId) => {
     setMobileMenuOpen(false);
@@ -79,15 +117,15 @@ export function Hero({ activePanel, onOpenPanel, onScrollToShowcase }: HeroProps
       return;
     }
     if (id === 'about') {
-      onOpenPanel('about');
+      onScrollToSection('about-showcase');
       return;
     }
     if (id === 'projects') {
-      onOpenPanel('work');
+      onScrollToSection('projects-showcase');
       return;
     }
     if (id === 'skills') {
-      onOpenPanel('cybersecurity');
+      onScrollToSection('resume-cv');
       return;
     }
     onOpenPanel('contact');
@@ -97,12 +135,19 @@ export function Hero({ activePanel, onOpenPanel, onScrollToShowcase }: HeroProps
     <section
       id="hero"
       aria-label="Sudip Pangali Landing Hero"
-      className="portfolio-bg-gradient font-hero-display relative min-h-screen w-full flex flex-col justify-between overflow-hidden"
+      className="portfolio-bg-gradient font-hero-display relative min-h-screen w-full flex flex-col justify-between overflow-hidden pt-[68px] sm:pt-[84px] lg:pt-[92px]"
     >
       <BackgroundGlow />
 
-      {/* Top Bar Contract: Brand | Single-line Pill Nav | Primary Action */}
-      <header className="relative z-30 w-full max-w-[1380px] mx-auto px-4 sm:px-7 lg:px-10 xl:px-12 pt-4 sm:pt-6 lg:pt-7 flex items-center justify-between gap-2 sm:gap-4 lg:gap-8">
+      {/* Top Bar Contract: Fixed Sticky Bar with Active Scroll Highlight */}
+      <header
+        className={`fixed top-0 inset-x-0 z-40 w-full transition-all duration-300 ${
+          isScrolled
+            ? 'bg-[#FBF5F4]/86 backdrop-blur-md border-b border-[#2A0A0C]/[0.07] shadow-[0_8px_28px_-18px_rgba(42,10,12,0.22)] py-2.5 sm:py-3'
+            : 'bg-transparent pt-4 sm:pt-6 lg:pt-7 pb-2'
+        }`}
+      >
+        <div className="w-full max-w-[1380px] mx-auto px-4 sm:px-7 lg:px-10 xl:px-12 flex items-center justify-between gap-2 sm:gap-4 lg:gap-8">
         <a
           href="#hero"
           aria-label={`${HERO_LANDING_COPY.brandName} Home`}
@@ -171,33 +216,34 @@ export function Hero({ activePanel, onOpenPanel, onScrollToShowcase }: HeroProps
             {mobileMenuOpen ? <X className="h-4 w-4 sm:h-5 sm:w-5" /> : <Menu className="h-4 w-4 sm:h-5 sm:w-5" />}
           </button>
         </div>
-      </header>
+        </div>
 
-      {/* Mobile & Tablet Navigation Drawer Strip */}
-      {mobileMenuOpen && (
-        <nav
-          aria-label="Mobile Navigation"
-          className="lg:hidden relative z-30 mx-4 sm:mx-7 mt-3 flex flex-wrap items-center gap-2 rounded-2xl bg-white/95 p-3 shadow-lg border border-[#2A0A0C]/[0.06]"
-        >
-          {HERO_NAV_ITEMS.map((item) => {
-            const isActive = activeNav === item.id;
-            return (
-              <button
-                key={`mobile-${item.id}`}
-                type="button"
-                onClick={() => handleNavClick(item.id)}
-                className={`rounded-full px-4 py-2 min-h-[44px] text-[14px] font-medium whitespace-nowrap shrink-0 cursor-pointer ${
-                  isActive
-                    ? 'bg-[#8B0D18] text-white'
-                    : 'bg-[#FBF5F4] text-[#2A0A0C] hover:bg-[#EFE0DF]'
-                }`}
-              >
-                {item.label}
-              </button>
-            );
-          })}
-        </nav>
-      )}
+        {/* Mobile & Tablet Navigation Drawer Strip */}
+        {mobileMenuOpen && (
+          <nav
+            aria-label="Mobile Navigation"
+            className="lg:hidden mx-4 sm:mx-7 mt-2.5 flex flex-wrap items-center gap-2 rounded-2xl bg-white/95 p-3 shadow-lg border border-[#2A0A0C]/[0.06]"
+          >
+            {HERO_NAV_ITEMS.map((item) => {
+              const isActive = activeNav === item.id;
+              return (
+                <button
+                  key={`mobile-${item.id}`}
+                  type="button"
+                  onClick={() => handleNavClick(item.id)}
+                  className={`rounded-full px-4 py-2 min-h-[44px] text-[14px] font-medium whitespace-nowrap shrink-0 cursor-pointer ${
+                    isActive
+                      ? 'bg-[#8B0D18] text-white'
+                      : 'bg-[#FBF5F4] text-[#2A0A0C] hover:bg-[#EFE0DF]'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+          </nav>
+        )}
+      </header>
 
       {/* Main Split Hero Stage (stacks on phone & tablet <1024px, splits cleanly at >=1024px) */}
       <div className="relative z-20 flex-1 w-full max-w-[1380px] mx-auto px-4 sm:px-7 lg:px-10 xl:px-12 pt-4 pb-0 lg:py-0 flex flex-col lg:flex-row items-center justify-between gap-2 sm:gap-4 lg:gap-8">

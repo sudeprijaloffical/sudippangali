@@ -1,25 +1,16 @@
 import { useRef } from 'react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
-import { ArrowUp, ArrowUpRight, Shield } from 'lucide-react';
 import {
   DRAKO_ABOUT_SPRITE_URL,
   DRAKO_CORNER_PROPS,
   DRAKO_PROJECTS,
-  DRAKO_SERVICES,
   type DrakoProjectItem,
 } from '../data/drakoData';
-import { PORTFOLIO_SOCIAL_LINKS } from '../config/portfolio';
+import { RESUME_PROFILE } from '../config/resume';
 import { computeSpriteCropStyle } from '../utils/smoothScroll';
-import { GitHubLogo, LinkedInLogo } from './SocialLogos';
 
 interface ShowcaseTopSectionsProps {
   onSelectDesign: (project: DrakoProjectItem, designIndex: number) => void;
-  onRequestContact: () => void;
-}
-
-interface ShowcaseFooterProps {
-  onBackToIntro: () => void;
-  onOpenSkills: () => void;
 }
 
 interface MarqueeTile {
@@ -85,7 +76,6 @@ function MarqueePosterStrip({
 
 export function ShowcaseTopSections({
   onSelectDesign,
-  onRequestContact,
 }: ShowcaseTopSectionsProps) {
   const prefersReducedMotion = Boolean(useReducedMotion());
   const marqueeRef = useRef<HTMLElement | null>(null);
@@ -182,133 +172,11 @@ export function ShowcaseTopSections({
             </h2>
 
             <p className="mt-5 sm:mt-6 text-[14.5px] sm:text-[16.5px] font-normal leading-[1.65] text-[#2A0A0C]/85">
-              With more than five years of experience in design, I focus on branding, web design,
-              and user experience. I truly enjoy working with businesses that aim to stand out and
-              present their best image. Let&apos;s build something incredible together!
+              {RESUME_PROFILE.introduction}
             </p>
-
-            <div className="mt-7 sm:mt-9 flex justify-center">
-              <button
-                type="button"
-                onClick={onRequestContact}
-                data-testid="about-contact-cta"
-                data-cursor-tone="accent"
-                className="inline-flex items-center justify-center rounded-full bg-gradient-to-b from-[#9B1622] to-[#7D0A14] px-7 sm:px-9 py-3 sm:py-3.5 min-h-[46px] text-[12px] sm:text-[13px] font-bold uppercase tracking-[0.14em] text-white shadow-[0_12px_26px_-8px_rgba(139,13,24,0.5)] transition-all duration-200 hover:brightness-110 hover:-translate-y-0.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B0D18] focus-visible:ring-offset-2 whitespace-nowrap"
-              >
-                Contact Me
-              </button>
-            </div>
           </motion.div>
-        </div>
-      </section>
-
-      {/* 3. Dark Espresso Rounded SERVICES Section (matches 00:05 - 00:08) */}
-      <section
-        id="services-showcase"
-        aria-label="Services"
-        className="relative z-10 w-full bg-[#2A0A0C] text-[#FBF5F4] rounded-[28px] sm:rounded-[44px] lg:rounded-[54px] px-4 sm:px-8 lg:px-14 pt-14 sm:pt-20 pb-14 sm:pb-24"
-      >
-        <div className="max-w-[1040px] mx-auto">
-          <motion.div
-            initial={prefersReducedMotion ? undefined : { opacity: 0, y: 20 }}
-            whileInView={prefersReducedMotion ? undefined : { opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.25 }}
-            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-            className="text-center mb-10 sm:mb-14"
-          >
-            <h2 className="font-black uppercase leading-none tracking-tight text-white text-[clamp(2.75rem,7.5vw,4.75rem)]">
-              Services
-            </h2>
-          </motion.div>
-
-          <div className="divide-y divide-white/15 border-t border-b border-white/15">
-            {DRAKO_SERVICES.map((service) => (
-              <button
-                key={service.number}
-                type="button"
-                onClick={onRequestContact}
-                data-testid={`service-card-${service.number}`}
-                aria-label={`Inquire about ${service.title}`}
-                className="group w-full text-left py-6 sm:py-9 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-10 transition-colors hover:bg-white/[0.03] px-2 sm:px-4 rounded-xl cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
-              >
-                <div className="flex items-center gap-4 sm:gap-7 sm:w-[310px] lg:w-[370px] shrink-0">
-                  <span className="text-[42px] sm:text-[58px] lg:text-[68px] font-black leading-none tracking-tight text-[#DF867B] tabular-nums shrink-0 transition-transform duration-200 group-hover:scale-105">
-                    {service.number}
-                  </span>
-                  <h3 className="text-[18px] sm:text-[21px] lg:text-[22px] font-extrabold uppercase tracking-tight text-white">
-                    {service.title}
-                  </h3>
-                </div>
-
-                <div className="flex-1 flex items-center justify-between gap-4">
-                  <p className="text-[14px] sm:text-[15.5px] font-light leading-[1.6] text-white/80">
-                    {service.description}
-                  </p>
-                  <ArrowUpRight
-                    aria-hidden="true"
-                    className="hidden sm:block h-5 w-5 shrink-0 text-[#DF867B] opacity-0 -translate-x-1 transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-0"
-                  />
-                </div>
-              </button>
-            ))}
-          </div>
         </div>
       </section>
     </>
-  );
-}
-
-export function ShowcaseFooter({ onBackToIntro, onOpenSkills }: ShowcaseFooterProps) {
-  return (
-    <footer
-      aria-label="Sudip Social Links"
-      className="relative z-10 w-full bg-[#FBF5F4] text-[#2A0A0C] px-4 sm:px-7 lg:px-10 pb-12 sm:pb-16"
-    >
-      <div className="max-w-[920px] mx-auto pt-6 border-t border-[#2A0A0C]/15 flex flex-wrap items-center justify-between gap-4">
-        <p className="text-xs font-medium uppercase tracking-widest text-[#2A0A0C]/65">
-          Sudip Pangali · Connect
-        </p>
-
-        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
-          {PORTFOLIO_SOCIAL_LINKS.map((social) => (
-            <a
-              key={`footer-${social.id}`}
-              href={social.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={social.ariaLabel}
-              className="inline-flex items-center gap-2 rounded-full border border-[#2A0A0C]/20 bg-white/85 px-4 py-2 min-h-[40px] text-xs font-semibold text-[#2A0A0C] transition-colors hover:bg-white whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              {social.id === 'github' ? (
-                <GitHubLogo className="h-3.5 w-3.5 text-[#8B0D18] shrink-0" />
-              ) : (
-                <LinkedInLogo className="h-3.5 w-3.5 text-[#8B0D18] shrink-0" />
-              )}
-              <span>{social.label}</span>
-              <ArrowUpRight className="h-3.5 w-3.5 opacity-60" aria-hidden="true" />
-            </a>
-          ))}
-
-          <button
-            type="button"
-            onClick={onOpenSkills}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#2A0A0C]/20 bg-white/85 px-4 py-2 min-h-[40px] text-xs font-semibold text-[#2A0A0C] transition-colors hover:bg-white hover:text-[#8B0D18] whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            <Shield className="h-3.5 w-3.5 text-[#8B0D18]" aria-hidden="true" />
-            <span>Skills &amp; Labs</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onBackToIntro}
-            data-testid="back-to-intro"
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#2A0A0C]/20 bg-white/85 px-4 py-2 min-h-[40px] text-xs font-semibold text-[#2A0A0C] transition-colors hover:bg-white hover:text-[#8B0D18] whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            <ArrowUp className="h-3.5 w-3.5 text-[#8B0D18]" aria-hidden="true" />
-            <span>Back to Top</span>
-          </button>
-        </div>
-      </div>
-    </footer>
   );
 }

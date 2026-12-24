@@ -63,14 +63,14 @@ export const HERO_NAV_ITEMS: readonly HeroNavItem[] = [
 
 export const HERO_LANDING_COPY = {
   brandName: 'SUDX',
-  roleBadge: 'UI/UX Designer',
+  roleBadge: 'Graphic Designer',
   greetingPrefix: "Hey, I'm",
   personName: 'Sudip Pangali.',
   headlineLine1: "Let's build",
   headlinePrefix: 'something',
   headlineAccent: 'great.',
   subtitle:
-    'I design intuitive experiences, build modern interfaces, and turn ideas into impactful digital products.',
+    'I craft bold brand visuals, scroll-stopping social media designs, and high-impact YouTube thumbnails.',
   primaryCta: 'Explore My Work',
   topCta: "Let's Talk",
   scrollHint: 'Scroll to explore',
@@ -117,27 +117,27 @@ export const PORTFOLIO_TOPICS: Record<'about' | 'work' | 'cybersecurity', Portfo
     titlePrefix: 'About',
     titleAccent: 'Sudip Pangali.',
     summary:
-      'UI/UX designer, 3D visual creator, and security-minded builder crafting intuitive interfaces and memorable digital experiences.',
+      'Passionate graphic designer specializing in branding, social media post design, typography & layout, and high-impact YouTube thumbnails.',
     items: [
       {
-        title: 'UI/UX & Interface Systems',
+        title: 'Experience & Client Work',
         detail:
-          'Designing typography-driven layouts, frosted design languages, and responsive front-end experiences with clarity and precision.',
-        meta: '5+ Yrs · Craft',
+          'Thumbnail Designer for Gurung Eating Channel (YouTube) and Graphic Designer for New Shiv Shankar Trades, plus work for Newa Falcha Restaurant and Mr Gole.',
+        meta: '2025 – Present',
         icon: 'design',
       },
       {
-        title: '3D Visuals & Brand Storytelling',
+        title: 'Creative Fields & Software',
         detail:
-          'Creating photorealistic product renders, commercial campaigns, and motion-choreographed web showcases.',
-        meta: '3D · Motion',
+          'Typography & layout, thumbnails, and social posts crafted with Photoshop, Illustrator, Lightroom, CapCut, Canva, Figma, and Notion.',
+        meta: 'Design · Tools',
         icon: 'cube',
       },
       {
-        title: 'IT & Security Engineering',
+        title: 'Education & Foundations',
         detail:
-          'Combining modern React and TypeScript engineering with defensive security habits and structured systems thinking.',
-        meta: 'IT · AppSec',
+          'Higher Level Education at Ambition College (2025), Secondary Level at Jan Jagriti Secondary School (2023), and Basic Level at NVEBS (2020).',
+        meta: '2020 – 2025',
         icon: 'shield-check',
       },
     ],
@@ -175,35 +175,35 @@ export const PORTFOLIO_TOPICS: Record<'about' | 'work' | 'cybersecurity', Portfo
   },
   cybersecurity: {
     id: 'cybersecurity',
-    eyebrow: 'Security Practice',
-    titlePrefix: 'Cybersecurity',
-    titleAccent: 'Journey.',
+    eyebrow: 'Verified Credentials & Practice',
+    titlePrefix: 'Skills &',
+    titleAccent: 'Certificates.',
     summary:
-      'Building a defensive-first engineering mindset through continuous hands-on study of networks, threat models, and secure design.',
+      'Hands-on foundations across networking, cybersecurity, Linux command line, and database systems backed by verified credentials.',
     items: [
       {
-        title: 'Network & Protocol Fundamentals',
+        title: 'Networking & Cybersecurity Basics',
         detail:
-          'Exploring packet analysis, DNS/TLS behavior, and traffic inspection to understand how resilient systems communicate.',
-        meta: 'Networking · Analysis',
+          'Certified by Cisco Networking Academy in Networking Basics (Aug 2026) and Introduction to Cybersecurity (Aug 2026).',
+        meta: 'Cisco · Certified',
         icon: 'network',
-        badges: ['Wireshark', 'TCP / TLS', 'DNS Inspection'],
+        badges: ['Networking Basics', 'Intro to Cybersecurity'],
       },
       {
-        title: 'Web Application Security',
+        title: 'Linux Command Line & Systems',
         detail:
-          'Studying OWASP Top 10 patterns, authentication bounds, input validation, and secure-by-default front-end architecture.',
-        meta: 'AppSec · Hardening',
-        icon: 'shield-globe',
-        badges: ['OWASP Top 10', 'XSS / CSRF', 'CSP Headers'],
-      },
-      {
-        title: 'Lab Practice & Threat Thinking',
-        detail:
-          'Documenting defensive techniques, privilege hygiene, and security assessments in controlled lab environments.',
-        meta: 'Labs · Defense',
+          'Statement of Achievement for Linux Unhatched (Oct 2026) by Cisco Networking Academy & NDG covering CLI, users, permissions, and scripting.',
+        meta: 'Cisco & NDG · Oct 2026',
         icon: 'laptop-lock',
-        badges: ['Linux Hardening', 'Least Privilege', 'Threat Models'],
+        badges: ['Linux Unhatched', 'File Permissions', 'Shell Scripts'],
+      },
+      {
+        title: 'Database Management (DBMS)',
+        detail:
+          'Scaler Topics Certificate of Excellence (Aug 2026) covering 74 video tutorials, 16 modules, and 16 hands-on challenges.',
+        meta: 'Scaler · Aug 2026',
+        icon: 'shield-globe',
+        badges: ['DBMS Fundamentals', '16 Modules', '16 Challenges'],
       },
     ],
   },
